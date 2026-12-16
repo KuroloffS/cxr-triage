@@ -1,0 +1,5 @@
+# Keep the build context small: only requirements.txt and triage/ are copied.
+*
+!requirements.txt
+!triage/
+triage/**/__pycache__

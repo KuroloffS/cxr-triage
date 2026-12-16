@@ -1,0 +1,40 @@
+# Public, read-only portfolio demo: no login. Anyone can browse the worklist,
+# results, audit trail and DICOM viewer; nobody can change or delete anything.
+{$DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		X-Frame-Options SAMEORIGIN
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+
+	redir /pacs /pacs/
+	handle_path /pacs/* {
+		# Orthanc has full read/write REST. Only reads go through: GET/HEAD, plus
+		# the POST queries the viewers use to search. Uploads, edits, deletes,
+		# jobs and scripts are refused here, before they reach Orthanc.
+		@write {
+			not method GET HEAD
+			not {
+				method POST
+				path /tools/find /tools/count-resources
+			}
+		}
+		respond @write "This public demo is read-only." 403
+
+		reverse_proxy orthanc:8042 {
+			# The viewer account's credentials are added here, server-side; a
+			# visitor's own Authorization header is replaced, never passed on.
+			header_up Authorization "Basic {$ORTHANC_VIEWER_AUTH}"
+		}
+	}
+
+	handle {
+		reverse_proxy api:8000 {
+			header_up X-User "public-visitor"
+		}
+	}
+}

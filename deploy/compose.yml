@@ -1,0 +1,104 @@
+# Production stack for one Linux server with Docker (x86 or ARM).
+#
+#   internet --443--> caddy (TLS) --> api (worklist, results, audit)     --\
+#                                \--> orthanc /pacs/ (DICOM viewer)       |-- internal network only
+#   modality --4242 (localhost / VPN / tunnel)--> orthanc --> worker   --/
+#
+# ACCESS=public : open, read-only portfolio demo (deploy/Caddyfile.public)
+# ACCESS=private: one login for everything     (deploy/Caddyfile.private)
+#
+# Configure with deploy/setup.sh (writes deploy/.env), then:
+#   docker compose -f deploy/compose.yml --env-file deploy/.env up -d
+name: cxr-triage
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "5" }
+
+x-triage-env: &triage-env
+  ORTHANC_URL: http://orthanc:8042
+  ORTHANC_USER: triage
+  ORTHANC_PASSWORD: ${ORTHANC_SVC_PASSWORD:?run deploy/setup.sh}
+  TRIAGE_DB: /app/var/triage.db
+  INSTITUTION_NAME: ${INSTITUTION_NAME:-Demo Hospital}
+  VIEWER_BASE: /pacs
+  ACCESS: ${ACCESS:-private}
+  REPO_URL: ${REPO_URL:-}
+
+services:
+  caddy:
+    image: caddy:2.10-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN}
+      ADMIN_USER: ${ADMIN_USER:-}                     # private mode
+      ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH:-}   # private mode
+      ORTHANC_VIEWER_AUTH: ${ORTHANC_VIEWER_AUTH:-}   # public mode
+    volumes:
+      - ./Caddyfile.${ACCESS:-private}:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on: [api]
+    restart: unless-stopped
+    logging: *logging
+
+  orthanc:
+    image: orthancteam/orthanc:26.11.1
+    ports:
+      # DICOM is unencrypted: keep it on localhost and reach it over SSH/VPN, or
+      # set DICOM_BIND=0.0.0.0 only behind a firewall that allows your modalities.
+      - "${DICOM_BIND:-127.0.0.1}:4242:4242"
+    environment:
+      # Accounts: "triage" for the pipeline, plus the viewer (public) or the human login (private).
+      ORTHANC__REGISTERED_USERS: ${ORTHANC_USERS_JSON:?run deploy/setup.sh}
+      DICOM_WEB_PLUGIN_ENABLED: "true"
+      STONE_WEB_VIEWER_PLUGIN_ENABLED: "true"
+    volumes:
+      - ../orthanc/orthanc.json:/etc/orthanc/orthanc.json:ro
+      - ../orthanc/ui-${ACCESS:-private}.json:/etc/orthanc/ui.json:ro
+      - orthanc-data:/var/lib/orthanc/db
+    healthcheck:
+      test: ["CMD", "/probes/test-aliveness.py"]
+      interval: 10s
+      retries: 30
+    restart: unless-stopped
+    logging: *logging
+
+  worker:
+    image: ${IMAGE:?set IMAGE, e.g. ghcr.io/OWNER/REPO:latest}
+    command: python -m triage.worker
+    environment: *triage-env
+    volumes:
+      - triage-data:/app/var
+    depends_on:
+      orthanc: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-m", "triage.healthcheck", "worker"]
+      interval: 30s
+      start_period: 120s
+    mem_limit: 3g
+    restart: unless-stopped
+    logging: *logging
+
+  api:
+    image: ${IMAGE}
+    command: uvicorn triage.api:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips '*'
+    environment: *triage-env
+    volumes:
+      - triage-data:/app/var
+    depends_on:
+      orthanc: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-m", "triage.healthcheck", "api"]
+      interval: 15s
+    restart: unless-stopped
+    logging: *logging
+
+volumes:
+  caddy-data:
+  caddy-config:
+  orthanc-data:
+  triage-data:

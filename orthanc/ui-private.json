@@ -1,0 +1,15 @@
+{
+  "OrthancExplorer2": {
+    "Enable": true,
+    "IsDefaultOrthancUI": true,
+    "UiOptions": {
+      "ViewersOrdering": [
+        "stone-webviewer"
+      ],
+      "EnableOpenInOhifViewer": false,
+      "EnableOpenInOhifViewer3": false,
+      "EnableOpenInMedDreamViewer": false,
+      "EnableOpenInWeasisViewer": false
+    }
+  }
+}

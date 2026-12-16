@@ -1,0 +1,64 @@
+# Local development stack. For a server, use deploy/compose.yml (TLS proxy, auth, pinned image).
+#
+#   modality --C-STORE--> orthanc (PACS) --change feed--> worker (model) --results--> orthanc
+#                                                            \--> triage.db (jobs + audit)  <-- api (worklist)
+#
+# Ports are bound to 127.0.0.1: nothing here is reachable from other machines.
+services:
+  orthanc:
+    image: orthancteam/orthanc:26.11.1
+    ports:
+      - "127.0.0.1:4242:4242"     # DICOM (C-STORE in)
+      - "127.0.0.1:8042:8042"     # REST + web viewer
+    volumes:
+      - ./orthanc/orthanc.json:/etc/orthanc/orthanc.json:ro
+      - ./orthanc/ui-private.json:/etc/orthanc/ui.json:ro
+      - orthanc-data:/var/lib/orthanc/db
+    environment:
+      ORTHANC__REGISTERED_USERS: '{"${ORTHANC_USER:-triage}": "${ORTHANC_PASSWORD:-triage}"}'
+      DICOM_WEB_PLUGIN_ENABLED: "true"
+      STONE_WEB_VIEWER_PLUGIN_ENABLED: "true"
+    healthcheck:
+      test: ["CMD", "/probes/test-aliveness.py"]
+      interval: 5s
+      retries: 30
+
+  worker:
+    build: .
+    image: cxr-triage:dev
+    command: python -m triage.worker
+    environment: &triage-env
+      ORTHANC_URL: http://orthanc:8042
+      ORTHANC_USER: ${ORTHANC_USER:-triage}
+      ORTHANC_PASSWORD: ${ORTHANC_PASSWORD:-triage}
+      TRIAGE_DB: /app/var/triage.db
+      VIEWER_BASE: http://localhost:8042
+    volumes:
+      - triage-data:/app/var
+    depends_on:
+      orthanc: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "python", "-m", "triage.healthcheck", "worker"]
+      interval: 30s
+      start_period: 60s
+    restart: unless-stopped
+
+  api:
+    image: cxr-triage:dev
+    command: uvicorn triage.api:app --host 0.0.0.0 --port 8000
+    environment: *triage-env
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - triage-data:/app/var
+    depends_on:
+      orthanc: { condition: service_healthy }
+      worker: { condition: service_started }
+    healthcheck:
+      test: ["CMD", "python", "-m", "triage.healthcheck", "api"]
+      interval: 15s
+    restart: unless-stopped
+
+volumes:
+  orthanc-data:
+  triage-data:

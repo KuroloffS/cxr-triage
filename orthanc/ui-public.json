@@ -1,0 +1,36 @@
+{
+  "OrthancExplorer2": {
+    "Enable": true,
+    "IsDefaultOrthancUI": true,
+    "UiOptions": {
+      "EnableUpload": false,
+      "EnableDeleteResources": false,
+      "EnableAnonymization": false,
+      "EnableModification": false,
+      "EnableSendTo": false,
+      "EnableDicomModalities": false,
+      "EnableDicomWebServers": false,
+      "EnableAddSeries": false,
+      "EnableEditLabels": false,
+      "EnableChangePassword": false,
+      "EnableSettings": false,
+      "EnableShares": false,
+      "EnableSharesByEmail": false,
+      "EnableInboxLinks": false,
+      "EnableInboxLinksByEmail": false,
+      "EnableJobsList": false,
+      "EnableWorklists": false,
+      "EnableAuditLogs": false,
+      "EnableLinkToLegacyUi": false,
+      "EnableApiViewMenu": false,
+      "EnableOpenInOhifViewer": false,
+      "EnableOpenInOhifViewer3": false,
+      "EnableOpenInMedDreamViewer": false,
+      "EnableOpenInWeasisViewer": false,
+      "ViewersOrdering": [
+        "stone-webviewer"
+      ],
+      "EnableViewerQuickButton": true
+    }
+  }
+}

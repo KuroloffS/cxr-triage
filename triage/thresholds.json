@@ -1,0 +1,21 @@
+{
+  "model_version": "densenet121-res224-nih@fda52cd13e41",
+  "target_specificity": 0.95,
+  "calibration_images": 1029,
+  "thresholds": {
+    "Atelectasis": 0.6068,
+    "Consolidation": 0.5346,
+    "Infiltration": 0.5784,
+    "Pneumothorax": 0.5473,
+    "Edema": 0.5098,
+    "Emphysema": 0.5261,
+    "Fibrosis": 0.5341,
+    "Effusion": 0.6858,
+    "Pneumonia": 0.5259,
+    "Pleural_Thickening": 0.553,
+    "Cardiomegaly": 0.5405,
+    "Nodule": 0.5816,
+    "Mass": 0.6296,
+    "Hernia": 0.5092
+  }
+}

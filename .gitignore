@@ -1,0 +1,16 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Data and runtime state (NIH images are downloaded, never committed)
+data/
+var/
+*.db
+*.db-*
+reports/scores_cache.json
+
+# Secrets
+.env
+deploy/.env

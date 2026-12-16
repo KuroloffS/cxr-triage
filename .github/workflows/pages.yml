@@ -1,0 +1,44 @@
+name: Pages
+
+# Publishes the static demo in site/ (made by scripts/export_static.py) on GitHub Pages.
+# Once per repository: Settings -> Pages -> Build and deployment -> Source: GitHub Actions.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "triage/web.py"
+      - "scripts/export_static.py"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      # Render the pages again from the saved snapshot with the current page code, adding the
+      # link back to this repository. Standard library only: no model, no Docker.
+      - name: Render pages
+        run: python scripts/export_static.py --render-only --repo-url "${{ github.server_url }}/${{ github.repository }}"
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v5

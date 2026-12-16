@@ -1,0 +1,44 @@
+{
+  "model": "densenet121-res224-nih@fda52cd13e41",
+  "split": {
+    "calibration_images": 1029,
+    "test_images": 971,
+    "by": "patient"
+  },
+  "auroc_test": {
+    "Hernia": 0.939,
+    "Cardiomegaly": 0.911,
+    "Edema": 0.835,
+    "Effusion": 0.824,
+    "Consolidation": 0.792,
+    "Mass": 0.774,
+    "Atelectasis": 0.755,
+    "Pneumothorax": 0.742,
+    "Infiltration": 0.686,
+    "Pneumonia": 0.677,
+    "Emphysema": 0.669,
+    "Nodule": 0.631,
+    "Pleural_Thickening": 0.591,
+    "Fibrosis": 0.571
+  },
+  "auroc_mean": 0.743,
+  "urgent_rule_test": {
+    "default_operating_point": {
+      "sensitivity": 0.958,
+      "specificity": 0.371,
+      "flag_rate": 0.701,
+      "positives": 213
+    },
+    "calibrated_spec_0.95": {
+      "sensitivity": 0.545,
+      "specificity": 0.827,
+      "flag_rate": 0.254,
+      "positives": 213
+    }
+  },
+  "pointing_game": {
+    "boxes": 39,
+    "hit_rate": 0.231,
+    "note": "Grad-CAM of the top-scoring finding; chance is roughly box area / image area"
+  }
+}

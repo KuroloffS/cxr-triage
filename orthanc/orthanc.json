@@ -1,0 +1,14 @@
+{
+  "Name": "HOSPITAL-PACS",
+  "DicomAet": "ORTHANC",
+  "DicomPort": 4242,
+  "HttpPort": 8042,
+  "RemoteAccessAllowed": true,
+  "AuthenticationEnabled": true,
+  "DicomCheckCalledAet": true,
+  "DicomAlwaysAllowStore": true,
+  "StableAge": 3,
+  "KeepAlive": true,
+  "StorageDirectory": "/var/lib/orthanc/db",
+  "IndexDirectory": "/var/lib/orthanc/db"
+}

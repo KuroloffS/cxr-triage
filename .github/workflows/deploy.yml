@@ -1,0 +1,78 @@
+name: Deploy
+
+# Called by CI after a push to main, or run by hand to roll back:
+#   Actions -> Deploy -> Run workflow -> tag: sha-1a2b3c4
+on:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Image tag to deploy (sha-xxxxxxx, a version, or latest)"
+        required: true
+        default: latest
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://${{ vars.DEPLOY_DOMAIN }}
+    env:
+      HOST: ${{ vars.DEPLOY_HOST }}
+      SSH_USER: ${{ vars.DEPLOY_USER || 'deploy' }}
+      DIR: ${{ vars.DEPLOY_DIR || '/opt/cxr-triage' }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure SSH
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          echo "SSH=ssh -i $HOME/.ssh/id_deploy -o BatchMode=yes $SSH_USER@$HOST" >> "$GITHUB_ENV"
+
+      - name: Ship compose files
+        run: |
+          tar czf - deploy/compose.yml deploy/Caddyfile.public deploy/Caddyfile.private deploy/setup.sh deploy/backup.sh orthanc/*.json \
+            | $SSH "mkdir -p '$DIR' && tar xzf - -C '$DIR'"
+          $SSH "test -f '$DIR/deploy/.env'" || {
+            echo "::error::$DIR/deploy/.env is missing on the server. Run deploy/setup.sh there once (docs/DEPLOY.md)."
+            exit 1
+          }
+
+      - name: Pull image and restart
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}:$TAG"
+          echo "deploying $IMAGE"
+          printf '%s' "$TOKEN" | $SSH "docker login ghcr.io -u '$GITHUB_ACTOR' --password-stdin"
+          $SSH "set -e
+            cd '$DIR'
+            sed -i 's#^IMAGE=.*#IMAGE=$IMAGE#' deploy/.env
+            dc='docker compose -f deploy/compose.yml --env-file deploy/.env'
+            \$dc pull --quiet
+            \$dc up -d --remove-orphans --wait --wait-timeout 300
+            docker logout ghcr.io
+            docker image prune -f >/dev/null"
+
+      - name: Health
+        run: |
+          $SSH "cd '$DIR' && docker compose -f deploy/compose.yml --env-file deploy/.env exec -T api \
+            python -c 'import urllib.request; print(urllib.request.urlopen(\"http://127.0.0.1:8000/health\").read().decode())'"

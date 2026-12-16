@@ -1,0 +1,31 @@
+# TLS certificates are obtained automatically for {$DOMAIN} (point its DNS A record at the server first).
+{$DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy no-referrer
+		-Server
+	}
+
+	# One login for everything. The same user/password is registered in Orthanc,
+	# so the browser's credentials also open the viewer under /pacs/.
+	basic_auth {
+		{$ADMIN_USER} {$ADMIN_PASSWORD_HASH}
+	}
+
+	redir /pacs /pacs/
+	handle_path /pacs/* {
+		reverse_proxy orthanc:8042
+	}
+
+	handle {
+		reverse_proxy api:8000 {
+			# The audit log records who viewed which result: take the user from
+			# the authenticated login, never from a header the client sent.
+			header_up X-User {http.auth.user.id}
+		}
+	}
+}

@@ -1,0 +1,14 @@
+[project]
+name = "cxr-triage"
+version = "0.1.0"
+description = "Chest X-ray triage behind a DICOM server: Orthanc, a DenseNet scorer with Grad-CAM, DICOM SC/SR results and a hash-chained audit log."
+requires-python = ">=3.11"
+readme = "README.md"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = [
+    "ignore::torch.serialization.SourceChangeWarning",
+    "ignore::DeprecationWarning",
+]

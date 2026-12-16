@@ -1,0 +1,90 @@
+[
+ {
+  "id": 26,
+  "ts": "2026-12-16T04:31:09.582+00:00",
+  "event": "RECEIVED",
+  "actor": "triage-worker",
+  "sop_uid": "1.2.826.0.1.3680043.10.1234.855654641781851138393693307899539210",
+  "study_uid": "1.2.826.0.1.3680043.10.1234.273695641704562395589797101601370782",
+  "details": {
+   "input_sha256": "f549defbaf809f904d788863e8eb1fa84f19b959d43bdd0b9bbabc2a2ac7de5b",
+   "modality": "DX",
+   "orthanc_instance": "de1a0e8c-da62d97a-e8240551-59c27e07-c53dd08f",
+   "view": "AP"
+  },
+  "prev_hash": "2202c6aecaf5a6627d0746d4ac3bec29d36d9a9286b76aafb8c955c77c803656",
+  "hash": "bc6026ea6cbe9fdd793ff70469f70f2abb17a10372efbb4fe850bf75eec901fa"
+ },
+ {
+  "id": 27,
+  "ts": "2026-12-16T04:31:10.306+00:00",
+  "event": "SCORED",
+  "actor": "triage-worker",
+  "sop_uid": "1.2.826.0.1.3680043.10.1234.855654641781851138393693307899539210",
+  "study_uid": "1.2.826.0.1.3680043.10.1234.273695641704562395589797101601370782",
+  "details": {
+   "flagged": [],
+   "model_version": "densenet121-res224-nih@fda52cd13e41",
+   "priority": "ROUTINE",
+   "scores": {
+    "Atelectasis": 0.4017,
+    "Cardiomegaly": 0.0008,
+    "Consolidation": 0.5001,
+    "Edema": 0.0138,
+    "Effusion": 0.0343,
+    "Emphysema": 0.5008,
+    "Fibrosis": 0.0578,
+    "Hernia": 0.1946,
+    "Infiltration": 0.2891,
+    "Mass": 0.5042,
+    "Nodule": 0.5047,
+    "Pleural_Thickening": 0.023,
+    "Pneumonia": 0.516,
+    "Pneumothorax": 0.5163
+   }
+  },
+  "prev_hash": "bc6026ea6cbe9fdd793ff70469f70f2abb17a10372efbb4fe850bf75eec901fa",
+  "hash": "e22b6bb02e833c7dd295619c2ddf3a34dd4870045d1d07b01c68771f7d5bff7c"
+ },
+ {
+  "id": 28,
+  "ts": "2026-12-16T04:31:10.487+00:00",
+  "event": "RESULT_STORED",
+  "actor": "triage-worker",
+  "sop_uid": "1.2.826.0.1.3680043.10.1234.855654641781851138393693307899539210",
+  "study_uid": "1.2.826.0.1.3680043.10.1234.273695641704562395589797101601370782",
+  "details": {
+   "heatmap_instance": "9f398670-c520d038-fa037a9c-1d5eaf07-ff4f0d0c",
+   "latency_ms": 895.9,
+   "sr_instance": "cb585f9a-8f8bf5d4-68323690-3b92ac4d-9aa3ec62"
+  },
+  "prev_hash": "e22b6bb02e833c7dd295619c2ddf3a34dd4870045d1d07b01c68771f7d5bff7c",
+  "hash": "85881f9729721f140b5613334a6e419c3233ff18a33ce5d49aa65843fba4563e"
+ },
+ {
+  "id": 107,
+  "ts": "2026-12-16T04:32:26.478+00:00",
+  "event": "VIEWED",
+  "actor": "static-export",
+  "sop_uid": "1.2.826.0.1.3680043.10.1234.855654641781851138393693307899539210",
+  "study_uid": "1.2.826.0.1.3680043.10.1234.273695641704562395589797101601370782",
+  "details": {
+   "what": "image"
+  },
+  "prev_hash": "3a17b23f5d4e189b0553a4544e1c9ae80621ed323de9c50d035f4c74ddfc78cb",
+  "hash": "1f83f32ee2189d9b328495b82c92fcb739276d7f5ac000a968e767c0319d07b7"
+ },
+ {
+  "id": 108,
+  "ts": "2026-12-16T04:32:26.653+00:00",
+  "event": "VIEWED",
+  "actor": "static-export",
+  "sop_uid": "1.2.826.0.1.3680043.10.1234.855654641781851138393693307899539210",
+  "study_uid": "1.2.826.0.1.3680043.10.1234.273695641704562395589797101601370782",
+  "details": {
+   "what": "heatmap"
+  },
+  "prev_hash": "1f83f32ee2189d9b328495b82c92fcb739276d7f5ac000a968e767c0319d07b7",
+  "hash": "cff971bf2132c1768eb1df85bafd4893a3f1038de0d3da6c41b559551868ce8d"
+ }
+]
